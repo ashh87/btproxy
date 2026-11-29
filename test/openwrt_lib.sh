@@ -120,6 +120,11 @@ boot_router() {
 	run "ip link set lo up; ip addr add 127.0.0.1/8 dev lo 2>/dev/null
 		ip link set eth0 up; ip addr flush dev eth0; ip addr add $ip dev eth0; ip route replace default via $gateway"
 	run 'mkdir -p /var/lock' # the package managers lock there, and the container boots without it
+	# downloads.openwrt.org answers 503 for the files of end-of-life releases (22.03 and 23.05 since 2026-11-29);
+	# archive.openwrt.org has them.
+	case $version in
+	1* | 2[0-3].*) run 'sed -i "s#://downloads.openwrt.org/#://archive.openwrt.org/#" /etc/opkg/distfeeds.conf' ;;
+	esac
 }
 
 # Stops the router, if one was started.
