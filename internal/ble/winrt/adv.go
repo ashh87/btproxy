@@ -18,3 +18,18 @@ func sortServices(s []ble.Service) {
 		}
 	}
 }
+
+// noRSSI is what Windows reports when it has no signal strength for an advertisement, the HCI "not available"
+// value (127) as Windows passes it on. It is below any real reading: a radio hears nothing that quiet.
+const noRSSI = -127
+
+// advertRSSI turns the signal strength WinRT reports into an advertisement's RSSI. Without a usable reading it
+// returns false and the advertisement is dropped, as the HCI backend drops reports without an RSSI: Home
+// Assistant takes any nonzero RSSI as a measurement, and -127 would make btproxy look like the worst scanner
+// for a device while it kept the stale advertisement as current.
+func advertRSSI(rssi int16, err error) (int8, bool) {
+	if err != nil || rssi <= noRSSI || rssi > 20 {
+		return 0, false
+	}
+	return int8(rssi), true
+}
