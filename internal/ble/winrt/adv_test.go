@@ -23,18 +23,17 @@ func TestAdvertRSSI(t *testing.T) {
 		in   int16
 		err  error
 		want int8
-		ok   bool
 	}{
-		{-77, nil, -77, true},
-		{-126, nil, -126, true},
-		{20, nil, 20, true},
-		{-127, nil, 0, false},
-		{-128, nil, 0, false},
-		{127, nil, 0, false},
-		{-60, errors.New("no reading"), 0, false},
+		{-77, nil, -77},
+		{-126, nil, -126},
+		{20, nil, 20},
+		{-127, nil, 0},
+		{-128, nil, 0},
+		{127, nil, 0},
+		{-60, errors.New("no reading"), 0},
 	} {
-		if got, ok := advertRSSI(c.in, c.err); got != c.want || ok != c.ok {
-			t.Errorf("advertRSSI(%d, %v) = %d, %v; want %d, %v", c.in, c.err, got, ok, c.want, c.ok)
+		if got := advertRSSI(c.in, c.err); got != c.want {
+			t.Errorf("advertRSSI(%d, %v) = %d, want %d", c.in, c.err, got, c.want)
 		}
 	}
 }

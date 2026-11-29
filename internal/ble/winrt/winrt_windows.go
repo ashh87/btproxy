@@ -388,10 +388,7 @@ func (a *Adapter) received(args *advertisement.BluetoothLEAdvertisementReceivedE
 	if err != nil || addr == 0 {
 		return // anonymous extended advertisements have no address
 	}
-	rssi, ok := advertRSSI(args.GetRawSignalStrengthInDBm())
-	if !ok {
-		return
-	}
+	rssi := advertRSSI(args.GetRawSignalStrengthInDBm())
 	at := ble.AddrPublic
 	if t, err := args.GetBluetoothAddressType(); err == nil && t == bluetooth.BluetoothAddressTypeRandom {
 		at = ble.AddrRandom
