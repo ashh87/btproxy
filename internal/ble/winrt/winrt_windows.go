@@ -388,7 +388,7 @@ func (a *Adapter) received(args *advertisement.BluetoothLEAdvertisementReceivedE
 	if err != nil || addr == 0 {
 		return // anonymous extended advertisements have no address
 	}
-	rssi, _ := args.GetRawSignalStrengthInDBm()
+	rssi := advertRSSI(args.GetRawSignalStrengthInDBm())
 	at := ble.AddrPublic
 	if t, err := args.GetBluetoothAddressType(); err == nil && t == bluetooth.BluetoothAddressTypeRandom {
 		at = ble.AddrRandom
@@ -399,7 +399,7 @@ func (a *Adapter) received(args *advertisement.BluetoothLEAdvertisementReceivedE
 		data = appendSections(data, adv)
 		adv.Release()
 	}
-	a.deliver(ble.Advert{Addr: addr, AddrType: at, RSSI: int8(max(rssi, -128)), Data: data})
+	a.deliver(ble.Advert{Addr: addr, AddrType: at, RSSI: rssi, Data: data})
 }
 
 // deliver passes an advertisement on, unless it is empty. Windows reports a scan response as an entry of its own
