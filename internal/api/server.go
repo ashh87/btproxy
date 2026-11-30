@@ -473,6 +473,11 @@ func (a *connAttempt) settle(conn ble.Conn) (withdrawn, dropped bool) {
 // requestDisconnect handles a client's disconnect: GATT requests already queued on the connection run first,
 // for up to s.disconnectDrain, as they would on an ESP32 proxy, which handles a client's messages in order.
 // Writes without response followed at once by a disconnect are common, and must not be dropped.
+//
+// A connect for addr that arrives during the wait finds the slot and is answered "already connected", and
+// the delayed disconnect then drops that link. An ESP32 proxy would disconnect first and connect again. It
+// needs a client to reconnect before its own disconnect has completed, which Home Assistant does not do, so
+// the connect is not held back.
 func (s *Server) requestDisconnect(addr uint64) {
 	s.mu.Lock()
 	bc := s.conns[addr]
